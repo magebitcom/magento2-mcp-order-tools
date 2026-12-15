@@ -19,6 +19,7 @@ use Magento\Sales\Model\ResourceModel\Order\Item\Collection;
 use Magento\Sales\Model\ResourceModel\Order\Item\CollectionFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Zend_Db_Expr;
 
 class OrderItemQueryTest extends TestCase
 {
@@ -324,8 +325,12 @@ class OrderItemQueryTest extends TestCase
             ['sku', 'qty_ordered', 'row_total', 'order_count', 'line_count'],
             array_keys($capturedColumns)
         );
-        $this->assertSame('SUM(main_table.qty_ordered)', (string) $capturedColumns['qty_ordered']);
-        $this->assertSame('COUNT(DISTINCT main_table.order_id)', (string) $capturedColumns['order_count']);
+        $qtyOrdered = $capturedColumns['qty_ordered'];
+        $orderCount = $capturedColumns['order_count'];
+        $this->assertInstanceOf(Zend_Db_Expr::class, $qtyOrdered);
+        $this->assertInstanceOf(Zend_Db_Expr::class, $orderCount);
+        $this->assertSame('SUM(main_table.qty_ordered)', (string) $qtyOrdered);
+        $this->assertSame('COUNT(DISTINCT main_table.order_id)', (string) $orderCount);
 
         $this->assertSame(['sku'], $result['group_by']);
         $this->assertSame(
